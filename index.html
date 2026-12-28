@@ -1,0 +1,96 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تمر ولمة 🌙</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Tahoma;background:#fffaf2;color:#222}
+header{background:#171717;color:white;text-align:center;padding:30px;border-bottom:6px solid #16834a}
+header h1{color:white;font-size:34px}
+header span{color:#e34b4b}
+main{max-width:650px;margin:auto;padding:20px}
+.hero{text-align:center;padding:20px}
+.hero h2{color:#b52e2e;font-size:27px}
+.card{background:white;padding:22px;border-radius:18px;margin:20px 0;box-shadow:0 3px 15px #ddd}
+h3{color:#16834a}
+label{display:block;margin:14px 0 7px}
+input,select,textarea{width:100%;padding:13px;border:1px solid #ddd;border-radius:10px;font-size:16px}
+textarea{min-height:80px}
+button{width:100%;padding:15px;background:#16834a;color:white;border:0;border-radius:12px;font-size:17px;margin-top:18px}
+.gifts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.gift{background:#fff1dc;border-radius:12px;padding:18px;text-align:center;font-size:18px}
+#result{display:none;background:#eff8ef;padding:15px;border-radius:12px;margin-top:15px;overflow-wrap:anywhere}
+footer{background:#171717;color:white;text-align:center;padding:25px;line-height:2}
+</style>
+</head>
+<body>
+<header>
+<h1>تمر <span>ولمة</span> 🌙</h1>
+رمضان يجمعنا.. واللمة تحلى بهدايانا
+</header>
+<main>
+<div class="hero">
+<h2>خلّي حوشك عامر بالفرحة ❤️</h2>
+<p>أنشئ حوشك الرمضاني وشارك الرابط ويا أحبابك حتى يهدوّك أجمل الهدايا.</p>
+</div>
+<div class="card">
+<h3>🏡 أنشئ حوشك</h3>
+<form id="yardForm">
+<label>اسم صاحب الحوش</label>
+<input id="owner" placeholder="اكتب اسمك" required>
+<label>اسم الحوش</label>
+<input id="yard" placeholder="مثلاً حوش مينا" required>
+<label>المحافظة</label>
+<select id="city" required>
+<option value="">اختار محافظتك</option>
+<option>بغداد</option><option>البصرة</option>
+<option>نينوى</option><option>أربيل</option>
+<option>النجف</option><option>كربلاء</option>
+<option>ذي قار</option><option>ديالى</option>
+<option>الأنبار</option><option>بابل</option>
+<option>واسط</option><option>ميسان</option>
+<option>المثنى</option><option>القادسية</option>
+<option>كركوك</option><option>صلاح الدين</option>
+<option>دهوك</option><option>السليمانية</option>
+</select>
+<label>المنطقة (اختياري)</label>
+<input id="area" placeholder="اسم المنطقة فقط">
+<label>رسالة ترحيب</label>
+<textarea id="welcome" placeholder="أهلاً بأحبابنا بحوشنا ❤️"></textarea>
+<button type="submit">أنشئ حوشي 🌙</button>
+</form>
+<div id="result"></div>
+</div>
+<div class="card">
+<h3>🎁 هدايانا الرمضانية</h3>
+<div class="gifts">
+<div class="gift">🌴 تمر</div>
+<div class="gift">🍰 زنود الست</div>
+<div class="gift">🥛 دلّة لبن</div>
+<div class="gift">🍪 كليچة</div>
+<div class="gift">☕ قهوة عراقية</div>
+</div>
+</div>
+</main>
+<footer>
+تمر ولمة 🇮🇶<br>
+فكرة وتأسيس: مينا علي أحمد
+</footer>
+<script>
+document.getElementById("yardForm").addEventListener("submit",function(e){
+e.preventDefault();
+let owner=document.getElementById("owner").value;
+let yard=document.getElementById("yard").value;
+let city=document.getElementById("city").value;
+let area=document.getElementById("area").value;
+let welcome=document.getElementById("welcome").value;
+let result=document.getElementById("result");
+result.style.display="block";
+result.innerHTML="<h3>مبروك! حوشك صار جاهز ❤️</h3><p>صاحب الحوش: "+owner+"<br>اسم الحوش: "+yard+"<br>المحافظة: "+city+"<br>"+area+"<br>"+welcome+"</p><p>هذه معاينة أولية، مشاركة الحوش والهدايا نفعّلها بالخطوات القادمة.</p>";
+});
+</script>
+</body>
+</html>
