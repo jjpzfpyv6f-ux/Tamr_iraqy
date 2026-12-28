@@ -1,11 +1,13 @@
 
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>تمر ولمة | هدية من القلب</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
 body{
@@ -24,7 +26,6 @@ body{
  color:#b51f32;
  font-size:23px;
  font-weight:bold;
- letter-spacing:.5px;
 }
 header{
  background:#16834b;
@@ -65,6 +66,7 @@ button{
  width:100%;
  margin-top:10px;
 }
+button:disabled{opacity:.6}
 .gifts{
  display:grid;
  grid-template-columns:repeat(2,1fr);
@@ -77,6 +79,28 @@ button{
  border-radius:14px;
  font-size:17px;
 }
+.message{
+ line-height:2;
+ padding:12px;
+ background:#fff7e8;
+ border-radius:12px;
+ margin-top:12px;
+}
+.result{
+ display:none;
+ margin-top:18px;
+ line-height:2;
+}
+.link{
+ direction:ltr;
+ font-size:13px;
+ word-break:break-all;
+ background:#f5f5f5;
+ padding:12px;
+ border-radius:8px;
+}
+.error{color:#b51f32}
+.success{color:#16834b}
 footer{
  background:#262626;
  color:white;
@@ -87,6 +111,7 @@ footer{
 .small{font-size:13px;color:#888}
 </style>
 </head>
+
 <body>
 
 <div class="top">
@@ -99,56 +124,97 @@ footer{
 </header>
 
 <main>
- <h2>أهلاً بيكم بحوشنا العراقي 🇮🇶</h2>
- <p class="intro">
+
+<h2>أهلاً بيكم بحوشنا العراقي 🇮🇶</h2>
+<p class="intro">
  رمضان أحلى بلمّتنا، وبالهدايا اللي تجي من القلب.
  سوّي حوشك وشارك رابطك ويا أحبابك حتى يعايدونك.
- </p>
+</p>
 
- <section class="panel">
-  <h2>سوّي حوشك ✨</h2>
-  <form id="yardForm">
-   <input id="owner" placeholder="اسم صاحب الحوش" required>
-   <input id="yard" placeholder="اسم الحوش" required>
-   <select id="governorate" required>
-    <option value="">اختار محافظتك</option>
-    <option>بغداد</option>
-    <option>البصرة</option>
-    <option>نينوى</option>
-    <option>أربيل</option>
-    <option>النجف</option>
-    <option>كربلاء</option>
-    <option>بابل</option>
-    <option>الأنبار</option>
-    <option>ديالى</option>
-    <option>كركوك</option>
-    <option>السليمانية</option>
-    <option>دهوك</option>
-    <option>واسط</option>
-    <option>ميسان</option>
-    <option>ذي قار</option>
-    <option>المثنى</option>
-    <option>القادسية</option>
-    <option>صلاح الدين</option>
-   </select>
-   <input id="area" placeholder="المنطقة (اختياري)">
-   <textarea id="welcome" rows="3" placeholder="اكتب رسالة ترحيب بأحبابك"></textarea>
-   <button type="submit">أنشئ حوشي ❤️</button>
-  </form>
-  <div id="result" style="display:none;margin-top:18px;line-height:2"></div>
- </section>
+<section class="panel" id="createSection">
+ <h2>سوّي حوشك ✨</h2>
 
- <section class="panel">
-  <h2>هدايا الحوش 🎁</h2>
-  <div class="gifts">
-   <div class="gift">🌴<br>تمر عراقي</div>
-   <div class="gift">🥮<br>زنود الست</div>
-   <div class="gift">🥛<br>دلّة لبن</div>
-   <div class="gift">🍪<br>كليچة</div>
-   <div class="gift">☕<br>قهوة عراقية</div>
-  </div>
-  <p class="small">الهدايا الرمزية جزء من أجواء مشروع تمر ولمة.</p>
- </section>
+ <form id="yardForm">
+  <input id="owner" placeholder="اسم صاحب الحوش" required maxlength="80">
+  <input id="yard" placeholder="اسم الحوش" required maxlength="80">
+
+  <select id="governorate" required>
+   <option value="">اختار محافظتك</option>
+   <option>بغداد</option>
+   <option>البصرة</option>
+   <option>نينوى</option>
+   <option>أربيل</option>
+   <option>النجف</option>
+   <option>كربلاء</option>
+   <option>بابل</option>
+   <option>الأنبار</option>
+   <option>ديالى</option>
+   <option>كركوك</option>
+   <option>السليمانية</option>
+   <option>دهوك</option>
+   <option>واسط</option>
+   <option>ميسان</option>
+   <option>ذي قار</option>
+   <option>المثنى</option>
+   <option>القادسية</option>
+   <option>صلاح الدين</option>
+  </select>
+
+  <input id="area" placeholder="المنطقة (اختياري)">
+
+  <select id="avatar" required>
+   <option value="">اختار شخصيتك</option>
+   <option value="girl">بنية 👧🏻</option>
+   <option value="boy">ولد 👦🏻</option>
+  </select>
+
+  <textarea id="welcome" rows="3"
+   placeholder="اكتب رسالة ترحيب بأحبابك"></textarea>
+
+  <button id="createButton" type="submit">أنشئ حوشي ❤️</button>
+ </form>
+
+ <div id="result" class="result"></div>
+</section>
+
+<section class="panel" id="guestSection" style="display:none">
+ <h2 id="guestTitle">أهلاً بيكم ❤️</h2>
+ <p id="guestWelcome" class="intro"></p>
+ <p id="guestOwner"></p>
+
+ <h2>اختار هديتك 🎁</h2>
+
+ <form id="giftForm">
+  <input id="sender" placeholder="اسمك الكريم" required maxlength="80">
+
+  <select id="giftType" required>
+   <option value="">اختار الهدية</option>
+   <option value="dates">🌴 تمر عراقي</option>
+   <option value="kleicha">🥮 كليچة</option>
+   <option value="znood">🍯 زنود الست</option>
+   <option value="coffee">☕ قهوة عراقية</option>
+  </select>
+
+  <textarea id="giftMessage" rows="3"
+   placeholder="اكتب معايدتك أو رسالتك ❤️"></textarea>
+
+  <button id="sendButton" type="submit">أرسل هديتي 🎁</button>
+ </form>
+
+ <div id="giftResult" class="result"></div>
+</section>
+
+<section class="panel" id="giftsSection">
+ <h2>هدايا الحوش 🎁</h2>
+ <div class="gifts">
+  <div class="gift">🌴<br>تمر عراقي</div>
+  <div class="gift">🥮<br>كليچة</div>
+  <div class="gift">🍯<br>زنود الست</div>
+  <div class="gift">☕<br>قهوة عراقية</div>
+ </div>
+ <p class="small">كل هدية تحمل محبة ولمة عراقية.</p>
+</section>
+
 </main>
 
 <footer>
@@ -156,26 +222,197 @@ footer{
  <br>
  فكرة وتأسيس: مينا علي أحمد
  <br>
- <span class="small" style="color:#ddd">لمة عراقية تجمعنا بالمحبة</span>
+ <span style="color:#ddd;font-size:13px">لمة عراقية تجمعنا بالمحبة</span>
 </footer>
 
 <script>
-document.getElementById("yardForm").addEventListener("submit",function(e){
+const SUPABASE_URL =
+ "https://datlvlrmjgvappmtjgxn.supabase.co";
+
+const SUPABASE_KEY =
+ "sb_publishable_-9NdJ677GBAh-TZxUiwGIQ_EbSbQCQZ";
+
+const db = window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY
+);
+
+const $ = id => document.getElementById(id);
+
+function makeSlug(){
+ return "yard-" +
+ Date.now().toString(36) +
+ Math.random().toString(36).slice(2,7);
+}
+
+function showMessage(element,message,type){
+ element.style.display="block";
+ element.className="result "+type;
+ element.textContent=message;
+}
+
+// إنشاء حوش جديد
+$("yardForm").addEventListener("submit",async function(e){
  e.preventDefault();
- const owner=document.getElementById("owner").value;
- const yard=document.getElementById("yard").value;
- const gov=document.getElementById("governorate").value;
- const area=document.getElementById("area").value;
- const welcome=document.getElementById("welcome").value;
- const result=document.getElementById("result");
- result.style.display="block";
- result.innerHTML="<h3>أهلاً بحوش "+yard+" ❤️</h3>"+
- "<p>صاحب الحوش: "+owner+"</p>"+
- "<p>المحافظة: "+gov+"</p>"+
- (area?"<p>المنطقة: "+area+"</p>":"")+
- (welcome?"<p>"+welcome+"</p>":"")+
- "<p>حوشكم عامر بأهله وأحبابه 🌙</p>";
+
+ const button=$("createButton");
+ button.disabled=true;
+ button.textContent="جاري إنشاء حوشك...";
+
+ const slug=makeSlug();
+
+ const yardData={
+  slug:slug,
+  owner_name:$("owner").value.trim(),
+  yard_name:$("yard").value.trim(),
+  governorate:$("governorate").value,
+  area:$("area").value.trim() || null,
+  avatar:$("avatar").value,
+  welcome_message:$("welcome").value.trim() || null
+ };
+
+ try{
+  const {data,error}=await db
+   .from("yards")
+   .insert(yardData)
+   .select("id,slug")
+   .single();
+
+  if(error) throw error;
+
+  const shareUrl=
+   location.origin+
+   location.pathname+
+   "?yard="+encodeURIComponent(data.slug);
+
+  $("result").style.display="block";
+  $("result").innerHTML="";
+
+  const title=document.createElement("h3");
+  title.textContent="مبروك! حوشك صار جاهز ❤️";
+
+  const link=document.createElement("p");
+  link.className="link";
+  link.textContent=shareUrl;
+
+  const copyButton=document.createElement("button");
+  copyButton.textContent="انسخ رابط حوشي 📋";
+  copyButton.onclick=async()=>{
+   try{
+    await navigator.clipboard.writeText(shareUrl);
+    copyButton.textContent="تم نسخ الرابط ❤️";
+   }catch(err){
+    const field=document.createElement("textarea");
+    field.value=shareUrl;
+    document.body.appendChild(field);
+    field.select();
+    document.execCommand("copy");
+    field.remove();
+    copyButton.textContent="تم نسخ الرابط ❤️";
+   }
+  };
+
+  const note=document.createElement("p");
+  note.textContent="شارك الرابط ويا أحبابك حتى يرسلون إلك هداياهم.";
+
+  $("result").append(title,link,copyButton,note);
+
+ }catch(error){
+  showMessage(
+   $("result"),
+   "ما كدرنا ننشئ الحوش: "+error.message,
+   "error"
+  );
+ }finally{
+  button.disabled=false;
+  button.textContent="أنشئ حوشي ❤️";
+ }
 });
+
+// فتح حوش عن طريق الرابط
+async function openYard(){
+ const params=new URLSearchParams(location.search);
+ const slug=params.get("yard");
+
+ if(!slug) return;
+
+ $("createSection").style.display="none";
+ $("giftsSection").style.display="none";
+ $("guestSection").style.display="block";
+
+ $("guestTitle").textContent="جاري فتح الحوش...";
+
+ try{
+  const {data,error}=await db
+   .from("yards")
+   .select("id,owner_name,yard_name,governorate,area,welcome_message,avatar")
+   .eq("slug",slug)
+   .single();
+
+  if(error) throw error;
+
+  window.currentYard=data;
+
+  $("guestTitle").textContent="أهلاً بحوش "+data.yard_name+" ❤️";
+  $("guestOwner").textContent="صاحب الحوش: "+data.owner_name;
+
+  $("guestWelcome").textContent=
+   data.welcome_message || "حوشكم عامر بأهله وأحبابه 🌙";
+
+ }catch(error){
+  $("guestTitle").textContent="ما لكينا هذا الحوش";
+  $("guestWelcome").textContent=
+   "تأكد من الرابط وحاول مرة ثانية.";
+  $("giftForm").style.display="none";
+ }
+}
+
+// إرسال هدية
+$("giftForm").addEventListener("submit",async function(e){
+ e.preventDefault();
+
+ if(!window.currentYard) return;
+
+ const button=$("sendButton");
+ button.disabled=true;
+ button.textContent="جاري إرسال الهدية...";
+
+ const giftData={
+  yard_id:window.currentYard.id,
+  sender_name:$("sender").value.trim(),
+  gift_type:$("giftType").value,
+  message:$("giftMessage").value.trim() || null
+ };
+
+ try{
+  const {error}=await db
+   .from("gifts")
+   .insert(giftData);
+
+  if(error) throw error;
+
+  $("giftForm").reset();
+
+  showMessage(
+   $("giftResult"),
+   "وصلت هديتك بنجاح! ❤️ شكراً لأنك شاركتنا اللمة العراقية.",
+   "success"
+  );
+
+ }catch(error){
+  showMessage(
+   $("giftResult"),
+   "ما كدرنا نرسل الهدية: "+error.message,
+   "error"
+  );
+ }finally{
+  button.disabled=false;
+  button.textContent="أرسل هديتي 🎁";
+ }
+});
+
+openYard();
 </script>
+
 </body>
 </html>
