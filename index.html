@@ -208,7 +208,7 @@ async function loadMyGifts(){
 let list=document.getElementById("myGiftList"),count=document.getElementById("giftCount");
 if(!currentYard){list.textContent="ماكو حوش محدد.";return}
 list.innerHTML='<div class="status">دا نجيب هدايا حوشج...</div>';
-let {data,error}=await db.from("gifts").select("sender_name,gift_type,message,created_at").eq("yard_id",currentYard.id).order("created_at",{ascending:false});
+let {data,error}=await db.from("gifts").select("sender_name,gift_type,message").eq("yard_id",currentYard.id);
 if(error){list.innerHTML='<div class="status">ما كدرنا نعرض الهدايا: '+error.message+'<br>نحتاج نضبط صلاحية عرض الهدايا لصاحبة الحوش.</div>';return}
 count.textContent=data.length+" هدية";
 if(!data.length){list.innerHTML='<div class="status">بعد ما وصلج هدايا... خلي الرابط يوصل لأحبابج 🌴</div>';return}
