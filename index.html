@@ -72,6 +72,13 @@ footer{text-align:center;padding:20px;color:#8c6a4c;font-size:12px}
 <p>سوّي حوشك العراقي، اختار شخصيتك وديكورك، وخلي أحبابك يعمّرونه بصناديق الهدايا.</p>
 <button class="primary" onclick="show('create')">ابدأ صمّم حوشك ✨</button>
 <button id="returnYard" class="secondary hidden" style="width:100%;margin-top:10px" onclick="returnToMyYard()">🏡 ادخل لحوشي</button>
+<div class="panel" id="authPanel">
+<h2>🔐 حسابك وحوشك</h2><p>أنشئي حساب حتى تبقى هدايا حوشج محفوظة إلك.</p>
+<label>الإيميل</label><input id="authEmail" type="email" placeholder="name@example.com">
+<label>كلمة المرور</label><input id="authPassword" type="password" minlength="6" placeholder="6 أحرف أو أكثر">
+<button class="primary" onclick="signUp()">إنشاء حساب جديد</button>
+<button class="secondary" style="width:100%;margin-top:8px" onclick="signIn()">تسجيل الدخول</button>
+<div id="authStatus" class="status hidden"></div></div>
 </div>
 </section>
 
@@ -101,6 +108,7 @@ footer{text-align:center;padding:20px;color:#8c6a4c;font-size:12px}
 <button class="choice" onclick="decor='نخيل';decorPick(this)"><strong>🌴</strong>نخيل</button>
 </div>
 <label>رسالة ترحيب</label><textarea id="welcome" placeholder="نورتوا حوشنا، البيت بيتكم ❤️"></textarea>
+<p>لازم تسجلين دخول قبل إنشاء الحوش.</p>
 <button class="primary" onclick="createYard()">أنشئ حوشي واحصل على الرابط 🌙</button>
 <div id="createStatus" class="status hidden"></div>
 </div>
@@ -141,6 +149,15 @@ footer{text-align:center;padding:20px;color:#8c6a4c;font-size:12px}
 <button class="secondary" style="width:100%;margin-top:8px" onclick="show('guest')">رجوع للحوش</button>
 </div>
 </section>
+<section id="ownerDashboard" class="hidden"><div class="panel">
+<h2 id="ownerTitle">🏡 حوشي</h2><p>رابط حوشج:</p><input id="ownerShareLink" readonly>
+<button class="secondary" onclick="copyOwnerLink()">نسخ رابط الحوش</button>
+<p class="gift-total">🎁 عدد الهدايا: <span id="giftCount">0</span></p>
+<div id="giftList"><p>بعد ما وصلتنا هدايا.</p></div>
+<button class="secondary" onclick="refreshGifts()">تحديث الهدايا</button>
+<button class="secondary" onclick="signOut()">تسجيل خروج</button>
+</div></section>
+</section>
 </main>
 <footer>فكرة وتأسيس: مينا علي أحمد · صنع بحب من العراق 🇮🇶</footer>
 
@@ -149,13 +166,14 @@ const SUPABASE_URL="https://datlvlrmjgvappmtjgxn.supabase.co";
 const SUPABASE_KEY="sb_publishable_-9NdJ677GBAh-TZxUiwGIQ_EbSbQCQZ";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let avatar="girl",decor="نارنج",giftType="dates",currentYard=null;
-function show(id){["home","create","guest"].forEach(x=>document.getElementById(x).classList.add("hidden"));document.getElementById(id).classList.remove("hidden");window.scrollTo(0,0)}
+function show(id){["home","create","guest","ownerDashboard"].forEach(x=>document.getElementById(x).classList.add("hidden"));document.getElementById(id).classList.remove("hidden");window.scrollTo(0,0)}
 function returnToMyYard(){let s=localStorage.getItem("tamrMyYard");if(s)loadYard(s)}
 function pick(x){document.getElementById("girl").classList.toggle("selected",x==="girl");document.getElementById("boy").classList.toggle("selected",x==="boy")}
 function decorPick(b){decor=b.textContent.trim();document.querySelectorAll("#create .choice").forEach(x=>x.classList.remove("selected"));b.classList.add("selected")}
 function giftPick(b){document.querySelectorAll(".gift").forEach(x=>x.classList.remove("selected"));b.classList.add("selected")}
 function slug(){return Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-4)}
 async function createYard(){
+let {data:{user}}=await db.auth.getUser();if(!user){show("home");return}
 let owner=document.getElementById("owner").value.trim(),name=document.getElementById("yardName").value.trim(),status=document.getElementById("createStatus");
 status.classList.remove("hidden");
 if(!owner||!name){status.textContent="اكتبي اسمج واسم الحوش بالبداية ❤️";return}
@@ -164,14 +182,14 @@ let {data:authData,error:authError}=await db.auth.getSession();
 if(!authData.session){let signed=await db.auth.signInAnonymously();if(signed.error){status.textContent="لازم نفعل تسجيل الدخول المجهول من إعدادات Supabase أولاً: "+signed.error.message;return}}
 let {data:userData}=await db.auth.getUser();
 let settings={welcome:document.getElementById("welcome").value.trim(),decor:decor,outfit:document.getElementById("outfit").value};
-let {data,error}=await db.from("yards").insert({slug:slug(),owner_name:owner,yard_name:name,governorate:document.getElementById("gov").value,area:document.getElementById("area").value.trim(),avatar:avatar,user_id:userData.user.id,welcome_message:JSON.stringify(settings)}).select("id,slug").single();
+let {data,error}=await db.from("yards").insert({user_id:user.id,slug:slug(),owner_name:owner,yard_name:name,governorate:document.getElementById("gov").value,area:document.getElementById("area").value.trim(),avatar:avatar,user_id:userData.user.id,welcome_message:JSON.stringify(settings)}).select("id,slug").single();
 if(error){status.textContent="صار خطأ: "+error.message;return}
 let url=location.origin+location.pathname+"?yard="+encodeURIComponent(data.slug);
 status.innerHTML="<b>مبروك! حوشج صار جاهز ❤️</b><br>هذا رابط حوشج:<br><input id='shareLink' readonly><button class='secondary' onclick='copyLink()'>نسخ الرابط</button>";
 document.getElementById("shareLink").value=url;
 localStorage.setItem("tamrMyYard",data.slug);
 localStorage.setItem("tamrOwnerUser",userData.user.id);
-setTimeout(()=>loadYard(data.slug),900);
+setTimeout(()=>openOwnerYard(data.slug),900);
 }
 function copyLink(){let f=document.getElementById("shareLink");f.select();f.setSelectionRange(0,99999);navigator.clipboard?.writeText(f.value).then(()=>alert("نسخنا الرابط ❤️")).catch(()=>document.execCommand("copy"))}
 async function loadYard(slug){
@@ -205,10 +223,21 @@ if(!currentYard||!sender){status.textContent="اكتبي اسمج أولاً ❤
 let {error}=await db.from("gifts").insert({yard_id:currentYard.id,sender_name:sender,gift_type:giftType,message:document.getElementById("giftMessage").value.trim()});
 status.textContent=error?"ما كدرنا نوصل الهدية: "+error.message:"🎁 وصلت هديتج للحوش! شكراً لأن خليتي اللمة أحلى ❤️";
 }
+
+async function signUp(){let email=document.getElementById("authEmail").value.trim(),password=document.getElementById("authPassword").value,status=document.getElementById("authStatus");status.classList.remove("hidden");if(!email||password.length<6){status.textContent="اكتبي إيميل صحيح وكلمة مرور 6 أحرف على الأقل.";return}let r=await db.auth.signUp({email,password});status.textContent=r.error?r.error.message:(r.data.session?"تم إنشاء الحساب ❤️":"راجعي إيميلج لتأكيد الحساب ثم سجلي دخول.");if(r.data.session)await afterLogin()}
+async function signIn(){let email=document.getElementById("authEmail").value.trim(),password=document.getElementById("authPassword").value,status=document.getElementById("authStatus");status.classList.remove("hidden");let r=await db.auth.signInWithPassword({email,password});status.textContent=r.error?"تعذر الدخول: "+r.error.message:"تم تسجيل الدخول ❤️";if(!r.error)await afterLogin()}
+async function signOut(){await db.auth.signOut();currentYard=null;show("home")}
+async function afterLogin(){let r=await db.auth.getUser(),user=r.data.user;if(!user)return;document.getElementById("returnYard").classList.remove("hidden");let q=await db.from("yards").select("id,slug,owner_name,yard_name,avatar,welcome_message").eq("user_id",user.id).maybeSingle();if(q.error){document.getElementById("authStatus").textContent="إعداد قاعدة البيانات يحتاج تحديث: "+q.error.message;return}if(q.data){localStorage.setItem("tamrMyYard",q.data.slug);await openOwnerYard(q.data.slug)}else show("create")}
+async function openOwnerYard(slug){let a=await db.auth.getUser(),user=a.data.user;if(!user){show("home");return}let q=await db.from("yards").select("id,slug,owner_name,yard_name,avatar,welcome_message").eq("slug",slug).eq("user_id",user.id).maybeSingle();if(q.error||!q.data){alert("الحوش غير مرتبط بهذا الحساب أو إعدادات الصلاحيات تحتاج تحديث.");show("home");return}currentYard=q.data;document.getElementById("ownerTitle").textContent="🏡 "+q.data.yard_name;document.getElementById("ownerShareLink").value=location.origin+location.pathname+"?yard="+encodeURIComponent(q.data.slug);show("ownerDashboard");await refreshGifts()}
+async function refreshGifts(){if(!currentYard)return;let q=await db.from("gifts").select("sender_name,gift_type,message,created_at").eq("yard_id",currentYard.id).order("created_at",{ascending:false}),list=document.getElementById("giftList");if(q.error){list.textContent="تعذر تحميل الهدايا: "+q.error.message;return}let data=q.data||[],names={dates:"تمر 🌴",kleicha:"كليجة 🍪",znood:"زنوّد الست 🥮",coffee:"قهوة ☕"};document.getElementById("giftCount").textContent=data.length;list.innerHTML=data.length?data.map(g=>'<div class="gift-card"><b>🎁 '+(names[g.gift_type]||"هدية")+'</b><br>من: '+escapeText(g.sender_name||"ضيف")+'<br>الرسالة: '+escapeText(g.message||"بدون رسالة")+'<br><small>'+(g.created_at?new Date(g.created_at).toLocaleString("ar-IQ"):"")+'</small></div>').join(""):"<p>بعد ما وصلتنا هدايا. شاركي الرابط ويا أحبابج ❤️</p>"}
+function escapeText(s){return String(s).replace(/[&<>"']/g,function(ch){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]})}
+function copyOwnerLink(){let f=document.getElementById("ownerShareLink");f.select();document.execCommand("copy");alert("نسخنا رابط حوشج ❤️")}
+
 let yard=new URLSearchParams(location.search).get("yard");
 let saved=localStorage.getItem("tamrMyYard");
 if(saved)document.getElementById("returnYard").classList.remove("hidden");
 if(yard)loadYard(yard);else show("home");
+db.auth.getSession().then(function(r){if(r.data.session&&!yard)afterLogin()});
 </script>
 </body>
 </html>
