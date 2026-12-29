@@ -153,6 +153,8 @@ if(error){status.textContent="صار خطأ: "+error.message;return}
 let url=location.origin+location.pathname+"?yard="+encodeURIComponent(data.slug);
 status.innerHTML="<b>مبروك! حوشج صار جاهز ❤️</b><br>هذا رابط حوشج:<br><input id='shareLink' readonly><button class='secondary' onclick='copyLink()'>نسخ الرابط</button>";
 document.getElementById("shareLink").value=url;
+localStorage.setItem("tamrMyYard",data.slug);
+setTimeout(()=>loadYard(data.slug),900);
 }
 function copyLink(){let f=document.getElementById("shareLink");f.select();f.setSelectionRange(0,99999);navigator.clipboard?.writeText(f.value).then(()=>alert("نسخنا الرابط ❤️")).catch(()=>document.execCommand("copy"))}
 async function loadYard(slug){
