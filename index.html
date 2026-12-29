@@ -195,7 +195,7 @@ let {data:me}=await db.auth.getUser();
 if(me.user && data.user_id===me.user.id){show("ownerDashboard");await loadMyGifts()} 
 }
 async function loadMyGifts(){
-let list=document.getElementById("myGiftList"),count=document.getElementById("giftCount");
+let list=document.getElementById("giftList"),count=document.getElementById("giftCount");
 if(!currentYard){list.textContent="ماكو حوش محدد.";return}
 list.innerHTML='<div class="status">دا نجيب هدايا حوشج...</div>';
 let {data,error}=await db.from("gifts").select("sender_name,gift_type,message").eq("yard_id",currentYard.id);
