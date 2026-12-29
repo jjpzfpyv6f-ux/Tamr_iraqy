@@ -71,6 +71,7 @@ footer{text-align:center;padding:20px;color:#8c6a4c;font-size:12px}
 <h2>أهلاً بيكم بحوشنا 🌴</h2>
 <p>سوّي حوشك العراقي، اختار شخصيتك وديكورك، وخلي أحبابك يعمّرونه بصناديق الهدايا.</p>
 <button class="primary" onclick="show('create')">ابدأ صمّم حوشك ✨</button>
+<button id="returnYard" class="secondary hidden" style="width:100%;margin-top:10px" onclick="returnToMyYard()">🏡 ادخل لحوشي</button>
 </div>
 </section>
 
@@ -138,6 +139,7 @@ const SUPABASE_KEY="sb_publishable_-9NdJ677GBAh-TZxUiwGIQ_EbSbQCQZ";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let avatar="girl",decor="نارنج",giftType="dates",currentYard=null;
 function show(id){["home","create","guest"].forEach(x=>document.getElementById(x).classList.add("hidden"));document.getElementById(id).classList.remove("hidden");window.scrollTo(0,0)}
+function returnToMyYard(){let s=localStorage.getItem("tamrMyYard");if(s)loadYard(s)}
 function pick(x){document.getElementById("girl").classList.toggle("selected",x==="girl");document.getElementById("boy").classList.toggle("selected",x==="boy")}
 function decorPick(b){decor=b.textContent.trim();document.querySelectorAll("#create .choice").forEach(x=>x.classList.remove("selected"));b.classList.add("selected")}
 function giftPick(b){document.querySelectorAll(".gift").forEach(x=>x.classList.remove("selected"));b.classList.add("selected")}
@@ -175,6 +177,8 @@ let {error}=await db.from("gifts").insert({yard_id:currentYard.id,sender_name:se
 status.textContent=error?"ما كدرنا نوصل الهدية: "+error.message:"🎁 وصلت هديتج للحوش! شكراً لأن خليتي اللمة أحلى ❤️";
 }
 let yard=new URLSearchParams(location.search).get("yard");
+let saved=localStorage.getItem("tamrMyYard");
+if(saved)document.getElementById("returnYard").classList.remove("hidden");
 if(yard)loadYard(yard);else show("home");
 </script>
 </body>
